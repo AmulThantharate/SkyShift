@@ -1,0 +1,291 @@
+<mxGraphModel dx="1422" dy="762" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1900" pageHeight="800" math="0" shadow="0">
+  <root>
+    <mxCell id="0" />
+    <mxCell id="1" parent="0" />
+
+    <!-- ===== TITLE ===== -->
+    <mxCell id="title" value="SkyShift — AWS CI/CD Architecture" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=22;fontStyle=1;fontColor=#232F3E;" vertex="1" parent="1">
+      <mxGeometry x="400" y="14" width="800" height="36" as="geometry" />
+    </mxCell>
+
+    <!-- ===================================================================
+         LEFT SIDE: Developer + CodeCommit
+    =================================================================== -->
+    <mxCell id="developer" value="Developer" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.user;fillColor=#232F3E;strokeColor=none;fontColor=#232F3E;fontStyle=1;fontSize=11;verticalLabelPosition=bottom;verticalAlign=top;labelBackgroundColor=none;" vertex="1" parent="1">
+      <mxGeometry x="22" y="92" width="56" height="56" as="geometry" />
+    </mxCell>
+
+    <mxCell id="codecommit" value="CodeCommit" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.codecommit;fillColor=#C7131F;strokeColor=none;fontColor=#232F3E;fontStyle=1;fontSize=11;verticalLabelPosition=bottom;verticalAlign=top;labelBackgroundColor=none;" vertex="1" parent="1">
+      <mxGeometry x="168" y="92" width="56" height="56" as="geometry" />
+    </mxCell>
+
+    <!-- git push arrow -->
+    <mxCell id="e-dev-cc" value="git push" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#FF9900;strokeWidth=2;fontSize=10;fontStyle=3;" edge="1" parent="1" source="developer" target="codecommit">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+
+    <!-- triggers arrow -->
+    <mxCell id="e-cc-pipeline" value="triggers" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#FF9900;strokeWidth=2;fontSize=10;fontStyle=3;" edge="1" parent="1" source="codecommit" target="stage-source">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+
+    <!-- ===================================================================
+         CODEPIPELINE CONTAINER
+    =================================================================== -->
+    <mxCell id="pipeline-container" value="AWS CodePipeline — skyshift-sdlc-pipeline" style="swimlane;fontStyle=1;fontSize=13;fillColor=#FFF8E7;strokeColor=#FF9900;strokeWidth=2;startSize=28;rounded=1;arcSize=4;" vertex="1" parent="1">
+      <mxGeometry x="290" y="62" width="1100" height="130" as="geometry" />
+    </mxCell>
+
+    <!-- Stage 1: Source -->
+    <mxCell id="stage-source" value="① Source&#xa;CodeCommit" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#C7131F;fontColor=#ffffff;strokeColor=none;fontSize=11;fontStyle=1;" vertex="1" parent="pipeline-container">
+      <mxGeometry x="14" y="40" width="128" height="60" as="geometry" />
+    </mxCell>
+
+    <!-- Stage 2: Build -->
+    <mxCell id="stage-build" value="② Build&#xa;CodeBuild&#xa;SAST · Docker · ECR" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#C7131F;fontColor=#ffffff;strokeColor=none;fontSize=11;fontStyle=1;" vertex="1" parent="pipeline-container">
+      <mxGeometry x="162" y="40" width="150" height="60" as="geometry" />
+    </mxCell>
+
+    <!-- Stage 3: Security -->
+    <mxCell id="stage-security" value="③ Security Check&#xa;Lambda&#xa;ECR Scan Gate" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DD344C;fontColor=#ffffff;strokeColor=none;fontSize=11;fontStyle=1;" vertex="1" parent="pipeline-container">
+      <mxGeometry x="332" y="40" width="148" height="60" as="geometry" />
+    </mxCell>
+
+    <!-- Stage 4: Dev -->
+    <mxCell id="stage-dev" value="④ Deploy Dev&#xa;CodeDeploy&#xa;Blue/Green" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1A9C3E;fontColor=#ffffff;strokeColor=none;fontSize=11;fontStyle=1;" vertex="1" parent="pipeline-container">
+      <mxGeometry x="500" y="40" width="128" height="60" as="geometry" />
+    </mxCell>
+
+    <!-- Stage 5: QA -->
+    <mxCell id="stage-qa" value="⑤ Deploy QA&#xa;CodeDeploy&#xa;Blue/Green" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1A9C3E;fontColor=#ffffff;strokeColor=none;fontSize=11;fontStyle=1;" vertex="1" parent="pipeline-container">
+      <mxGeometry x="648" y="40" width="128" height="60" as="geometry" />
+    </mxCell>
+
+    <!-- Stage 6: Approval -->
+    <mxCell id="stage-approval" value="⑥ Approval&#xa;Manual Gate&#xa;Grafana review" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E05243;fontColor=#ffffff;strokeColor=none;fontSize=11;fontStyle=1;" vertex="1" parent="pipeline-container">
+      <mxGeometry x="796" y="40" width="138" height="60" as="geometry" />
+    </mxCell>
+
+    <!-- Stage 7: Prod -->
+    <mxCell id="stage-prod" value="⑦ Deploy Prod&#xa;CodeDeploy&#xa;Blue/Green" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1A9C3E;fontColor=#ffffff;strokeColor=none;fontSize=11;fontStyle=1;" vertex="1" parent="pipeline-container">
+      <mxGeometry x="954" y="40" width="128" height="60" as="geometry" />
+    </mxCell>
+
+    <!-- Pipeline stage flow arrows (inside container) -->
+    <mxCell id="ep1" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#FF9900;strokeWidth=2;" edge="1" parent="pipeline-container" source="stage-source" target="stage-build"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="ep2" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#FF9900;strokeWidth=2;" edge="1" parent="pipeline-container" source="stage-build" target="stage-security"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="ep3" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#FF9900;strokeWidth=2;" edge="1" parent="pipeline-container" source="stage-security" target="stage-dev"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="ep4" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#FF9900;strokeWidth=2;" edge="1" parent="pipeline-container" source="stage-dev" target="stage-qa"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="ep5" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#FF9900;strokeWidth=2;" edge="1" parent="pipeline-container" source="stage-qa" target="stage-approval"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="ep6" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#FF9900;strokeWidth=2;" edge="1" parent="pipeline-container" source="stage-approval" target="stage-prod"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+    <!-- ===================================================================
+         THREE ENVIRONMENTS  (y=270, h=190)
+         Spread naturally left → right, no overlap
+    =================================================================== -->
+
+    <!-- DEV ENVIRONMENT: x=290 (left-aligned with pipeline) -->
+    <mxCell id="env-dev" value="Dev Environment  |  VPC 10.0.0.0/16" style="swimlane;fontStyle=1;fontSize=12;fillColor=#E8F5E9;strokeColor=#1A9C3E;strokeWidth=2;startSize=26;rounded=1;" vertex="1" parent="1">
+      <mxGeometry x="290" y="270" width="320" height="185" as="geometry" />
+    </mxCell>
+    <mxCell id="dev-alb-icon" value="ALB" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.application_load_balancer;fillColor=#8C4FFF;strokeColor=none;fontColor=#232F3E;fontStyle=1;fontSize=10;verticalLabelPosition=bottom;verticalAlign=top;" vertex="1" parent="env-dev">
+      <mxGeometry x="50" y="55" width="50" height="50" as="geometry" />
+    </mxCell>
+    <mxCell id="dev-ecs-icon" value="ECS Fargate&#xa;(Blue/Green)" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.ecs;fillColor=#FF9900;strokeColor=none;fontColor=#232F3E;fontStyle=1;fontSize=10;verticalLabelPosition=bottom;verticalAlign=top;" vertex="1" parent="env-dev">
+      <mxGeometry x="210" y="55" width="50" height="50" as="geometry" />
+    </mxCell>
+    <mxCell id="e-dev-alb-ecs" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#1A9C3E;strokeWidth=2;" edge="1" parent="env-dev" source="dev-alb-icon" target="dev-ecs-icon"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="dev-note" value="Public + Private Subnets  ·  NAT GW  ·  2 AZs" style="text;html=1;align=center;fontSize=10;fontStyle=2;fontColor=#1A9C3E;" vertex="1" parent="env-dev">
+      <mxGeometry x="10" y="150" width="300" height="20" as="geometry" />
+    </mxCell>
+
+    <!-- QA ENVIRONMENT: x=640 -->
+    <mxCell id="env-qa" value="QA Environment  |  VPC 10.1.0.0/16" style="swimlane;fontStyle=1;fontSize=12;fillColor=#E8F5E9;strokeColor=#1A9C3E;strokeWidth=2;startSize=26;rounded=1;" vertex="1" parent="1">
+      <mxGeometry x="640" y="270" width="320" height="185" as="geometry" />
+    </mxCell>
+    <mxCell id="qa-alb-icon" value="ALB" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.application_load_balancer;fillColor=#8C4FFF;strokeColor=none;fontColor=#232F3E;fontStyle=1;fontSize=10;verticalLabelPosition=bottom;verticalAlign=top;" vertex="1" parent="env-qa">
+      <mxGeometry x="50" y="55" width="50" height="50" as="geometry" />
+    </mxCell>
+    <mxCell id="qa-ecs-icon" value="ECS Fargate&#xa;(Blue/Green)" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.ecs;fillColor=#FF9900;strokeColor=none;fontColor=#232F3E;fontStyle=1;fontSize=10;verticalLabelPosition=bottom;verticalAlign=top;" vertex="1" parent="env-qa">
+      <mxGeometry x="210" y="55" width="50" height="50" as="geometry" />
+    </mxCell>
+    <mxCell id="e-qa-alb-ecs" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#1A9C3E;strokeWidth=2;" edge="1" parent="env-qa" source="qa-alb-icon" target="qa-ecs-icon"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="qa-note" value="Public + Private Subnets  ·  NAT GW  ·  2 AZs" style="text;html=1;align=center;fontSize=10;fontStyle=2;fontColor=#1A9C3E;" vertex="1" parent="env-qa">
+      <mxGeometry x="10" y="150" width="300" height="20" as="geometry" />
+    </mxCell>
+
+    <!-- PROD ENVIRONMENT: x=990 -->
+    <mxCell id="env-prod" value="Production Environment  |  VPC 10.2.0.0/16" style="swimlane;fontStyle=1;fontSize=12;fillColor=#E8F5E9;strokeColor=#1A9C3E;strokeWidth=2;startSize=26;rounded=1;" vertex="1" parent="1">
+      <mxGeometry x="990" y="270" width="320" height="185" as="geometry" />
+    </mxCell>
+    <mxCell id="prod-alb-icon" value="ALB" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.application_load_balancer;fillColor=#8C4FFF;strokeColor=none;fontColor=#232F3E;fontStyle=1;fontSize=10;verticalLabelPosition=bottom;verticalAlign=top;" vertex="1" parent="env-prod">
+      <mxGeometry x="50" y="55" width="50" height="50" as="geometry" />
+    </mxCell>
+    <mxCell id="prod-ecs-icon" value="ECS Fargate&#xa;(Blue/Green)" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.ecs;fillColor=#FF9900;strokeColor=none;fontColor=#232F3E;fontStyle=1;fontSize=10;verticalLabelPosition=bottom;verticalAlign=top;" vertex="1" parent="env-prod">
+      <mxGeometry x="210" y="55" width="50" height="50" as="geometry" />
+    </mxCell>
+    <mxCell id="e-prod-alb-ecs" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#1A9C3E;strokeWidth=2;" edge="1" parent="env-prod" source="prod-alb-icon" target="prod-ecs-icon"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="prod-note" value="Public + Private Subnets  ·  NAT GW  ·  2 AZs" style="text;html=1;align=center;fontSize=10;fontStyle=2;fontColor=#1A9C3E;" vertex="1" parent="env-prod">
+      <mxGeometry x="10" y="150" width="300" height="20" as="geometry" />
+    </mxCell>
+
+    <!-- Pipeline → Environment deploy arrows (with waypoints routed BETWEEN envs) -->
+    <!-- Dev stage (abs center ~564) → Dev env (center ~450): straight down -->
+    <mxCell id="e-stage-dev" value="deploy" style="edgeStyle=orthogonalEdgeStyle;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeColor=#1A9C3E;strokeWidth=2;fontSize=10;fontStyle=3;" edge="1" parent="1" source="stage-dev" target="env-dev">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="564" y="240" />
+          <mxPoint x="450" y="240" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+
+    <!-- QA stage (abs center ~712) → QA env (center ~800): straight down -->
+    <mxCell id="e-stage-qa" value="deploy" style="edgeStyle=orthogonalEdgeStyle;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeColor=#1A9C3E;strokeWidth=2;fontSize=10;fontStyle=3;" edge="1" parent="1" source="stage-qa" target="env-qa">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="712" y="240" />
+          <mxPoint x="800" y="240" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+
+    <!-- Prod stage (abs center ~1082) → Prod env (center ~1150): straight down -->
+    <mxCell id="e-stage-prod" value="deploy" style="edgeStyle=orthogonalEdgeStyle;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeColor=#1A9C3E;strokeWidth=2;fontSize=10;fontStyle=3;" edge="1" parent="1" source="stage-prod" target="env-prod">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="1082" y="240" />
+          <mxPoint x="1150" y="240" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+
+    <!-- ===================================================================
+         RIGHT COLUMN — Supporting Services  (x=1440+)
+         All ABOVE the environment bottom (y=455) so arrows don't cross env boxes
+    =================================================================== -->
+
+    <!-- ECR: aligned vertically with pipeline row -->
+    <mxCell id="ecr" value="Amazon ECR&#xa;skyshift-repo" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.ecr;fillColor=#C7131F;strokeColor=none;fontColor=#232F3E;fontStyle=1;fontSize=11;verticalLabelPosition=bottom;verticalAlign=top;" vertex="1" parent="1">
+      <mxGeometry x="1460" y="90" width="60" height="60" as="geometry" />
+    </mxCell>
+
+    <!-- CloudWatch: right col, middle height -->
+    <mxCell id="cloudwatch" value="CloudWatch&#xa;Alarms + Metrics" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloudwatch;fillColor=#E7157B;strokeColor=none;fontColor=#232F3E;fontStyle=1;fontSize=11;verticalLabelPosition=bottom;verticalAlign=top;" vertex="1" parent="1">
+      <mxGeometry x="1460" y="310" width="60" height="60" as="geometry" />
+    </mxCell>
+
+    <!-- Grafana: aligned with pipeline row, far right -->
+    <mxCell id="grafana" value="Grafana&#xa;EC2 t3.micro :3000" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.ec2;fillColor=#ED7100;strokeColor=none;fontColor=#232F3E;fontStyle=1;fontSize=11;verticalLabelPosition=bottom;verticalAlign=top;" vertex="1" parent="1">
+      <mxGeometry x="1630" y="90" width="60" height="60" as="geometry" />
+    </mxCell>
+
+    <!-- S3 Artifacts -->
+    <mxCell id="s3-art" value="S3 Artifacts&#xa;skyshift-artifacts" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;fillColor=#3F8624;strokeColor=none;fontColor=#232F3E;fontStyle=1;fontSize=11;verticalLabelPosition=bottom;verticalAlign=top;" vertex="1" parent="1">
+      <mxGeometry x="380" y="520" width="60" height="60" as="geometry" />
+    </mxCell>
+
+    <!-- S3 TF State -->
+    <mxCell id="s3-tf" value="S3 Terraform State&#xa;skyshift-cicd-tfstate" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;fillColor=#3F8624;strokeColor=none;fontColor=#232F3E;fontStyle=1;fontSize=11;verticalLabelPosition=bottom;verticalAlign=top;" vertex="1" parent="1">
+      <mxGeometry x="600" y="520" width="60" height="60" as="geometry" />
+    </mxCell>
+
+    <!-- ===================================================================
+         ARROWS — all routed to stay in CLEAR LANES
+    =================================================================== -->
+
+    <!-- CodeBuild → ECR (push image)
+         Route: exit right from pipeline container at y=120,
+         travel right ABOVE env boxes (y=120), arrive at ECR.
+    -->
+    <mxCell id="e-build-ecr" value="push image" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#C7131F;strokeWidth=2;dashed=1;fontSize=10;fontStyle=3;" edge="1" parent="1" source="stage-build" target="ecr">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="1390" y="120" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+
+    <!-- ECR → Security (scan findings)
+         Route: exit ECR left, travel LEFT at y=120 (above env boxes), enter Security stage from right side of pipeline.
+    -->
+    <mxCell id="e-ecr-security" value="scan findings" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#DD344C;strokeWidth=2;dashed=1;fontSize=10;fontStyle=3;" edge="1" parent="1" source="ecr" target="stage-security">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="1460" y="130" />
+          <mxPoint x="1390" y="130" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+
+    <!-- ECR → Grafana (image pulled for display) -->
+    <mxCell id="e-ecr-grafana-h" value="" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#ED7100;strokeWidth=1;dashed=1;fontSize=9;" edge="1" parent="1" source="ecr" target="grafana">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+
+    <!-- CloudWatch → Grafana
+         Route: straight right at y≈340
+    -->
+    <mxCell id="e-cw-grafana" value="CloudWatch data" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#ED7100;strokeWidth=2;fontSize=10;fontStyle=3;" edge="1" parent="1" source="cloudwatch" target="grafana">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="1520" y="340" />
+          <mxPoint x="1660" y="340" />
+          <mxPoint x="1660" y="150" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+
+    <!-- Prod ECS → CloudWatch (metrics)
+         Route: exit Prod env RIGHT side (x=1310), travel right, 
+         then UP to CloudWatch — stays RIGHT of prod env, clear of everything.
+    -->
+    <mxCell id="e-ecs-cw" value="metrics" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#E7157B;strokeWidth=2;dashed=1;fontSize=10;fontStyle=3;" edge="1" parent="1" source="env-prod" target="cloudwatch">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="1390" y="362" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+
+    <!-- Grafana → Approval (human reviews QA before approving)
+         Route: exit Grafana LEFT at y=120 — travels LEFT above env boxes (y<270) — enters Approval right side.
+         This stays in the pipeline row height zone → no crossing.
+    -->
+    <mxCell id="e-grafana-approval" value="human review" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#E05243;strokeWidth=2;dashed=1;fontSize=10;fontStyle=3;" edge="1" parent="1" source="grafana" target="stage-approval">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="1630" y="120" />
+          <mxPoint x="1390" y="120" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+
+    <!-- CodeBuild → S3 Artifacts (artifact store) -->
+    <mxCell id="e-build-s3" value="artifacts" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#3F8624;strokeWidth=1;dashed=1;fontSize=10;fontStyle=3;" edge="1" parent="1" source="stage-build" target="s3-art">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="410" y="550" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+
+    <!-- ===================================================================
+         LEGEND
+    =================================================================== -->
+    <mxCell id="legend-box" value="Legend" style="swimlane;fontStyle=1;fontSize=12;fillColor=#f5f5f5;strokeColor=#aaaaaa;startSize=24;rounded=1;" vertex="1" parent="1">
+      <mxGeometry x="22" y="520" width="300" height="140" as="geometry" />
+    </mxCell>
+    <mxCell id="l-pip" value="" style="rounded=1;fillColor=#FF9900;strokeColor=none;" vertex="1" parent="legend-box"><mxGeometry x="14" y="34" width="22" height="12" as="geometry" /></mxCell>
+    <mxCell id="l-pip-t" value="CI/CD Pipeline flow" style="text;html=1;fontSize=10;" vertex="1" parent="legend-box"><mxGeometry x="44" y="29" width="200" height="20" as="geometry" /></mxCell>
+    <mxCell id="l-dep" value="" style="rounded=1;fillColor=#1A9C3E;strokeColor=none;" vertex="1" parent="legend-box"><mxGeometry x="14" y="56" width="22" height="12" as="geometry" /></mxCell>
+    <mxCell id="l-dep-t" value="Deploy (Blue/Green ECS)" style="text;html=1;fontSize=10;" vertex="1" parent="legend-box"><mxGeometry x="44" y="51" width="200" height="20" as="geometry" /></mxCell>
+    <mxCell id="l-sec" value="" style="rounded=1;fillColor=#C7131F;strokeColor=none;" vertex="1" parent="legend-box"><mxGeometry x="14" y="78" width="22" height="12" as="geometry" /></mxCell>
+    <mxCell id="l-sec-t" value="Security / Image scan" style="text;html=1;fontSize=10;" vertex="1" parent="legend-box"><mxGeometry x="44" y="73" width="200" height="20" as="geometry" /></mxCell>
+    <mxCell id="l-obs" value="" style="rounded=1;fillColor=#E7157B;strokeColor=none;" vertex="1" parent="legend-box"><mxGeometry x="14" y="100" width="22" height="12" as="geometry" /></mxCell>
+    <mxCell id="l-obs-t" value="Observability (CloudWatch / Grafana)" style="text;html=1;fontSize=10;" vertex="1" parent="legend-box"><mxGeometry x="44" y="95" width="220" height="20" as="geometry" /></mxCell>
+    <mxCell id="l-s3" value="" style="rounded=1;fillColor=#3F8624;strokeColor=none;" vertex="1" parent="legend-box"><mxGeometry x="14" y="120" width="22" height="12" as="geometry" /></mxCell>
+    <mxCell id="l-s3-t" value="Storage (S3 / Terraform state)" style="text;html=1;fontSize=10;" vertex="1" parent="legend-box"><mxGeometry x="44" y="117" width="200" height="20" as="geometry" /></mxCell>
+
+  </root>
+</mxGraphModel>
